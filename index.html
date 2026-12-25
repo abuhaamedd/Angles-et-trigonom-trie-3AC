@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mission Angles 3AC : angles, cercle et trigonométrie</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(circle at 20% 0%,#24306b,#0b1026 60%);color:#eef2ff;min-height:100vh;line-height:1.5}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;background:#0008;position:sticky;top:0;z-index:5}
+.logo{font-weight:800;font-size:1.1rem;cursor:pointer}
+.stats{display:flex;gap:8px;align-items:center;font-weight:700}
+nav{display:flex;gap:6px;overflow-x:auto;width:100%}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 13px;background:#2d3a7c;color:#fff;font-weight:600;transition:transform .12s,background .2s}
+button:hover{background:#4153ad}
+button:active{transform:scale(.95)}
+button.on{background:#f59e0b;color:#1a1200}
+.big{font-size:1.1rem;padding:13px 26px;background:linear-gradient(90deg,#f59e0b,#ef4444)}
+main{max-width:1100px;margin:auto;padding:14px}
+.screen{display:none;animation:fade .35s}
+.screen.act{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}}
+h1{font-size:clamp(1.7rem,6vw,3rem);background:linear-gradient(90deg,#fbbf24,#f472b6,#60a5fa);-webkit-background-clip:text;background-clip:text;color:transparent;text-align:center}
+h2{margin-bottom:10px;color:#fbbf24}
+h3{margin:4px 0 8px}
+.center{text-align:center}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:18px}
+.card,.panel{background:#ffffff10;border:1px solid #ffffff20;border-radius:16px;padding:14px}
+.card{cursor:pointer;transition:.2s}
+.card:hover{transform:translateY(-4px);border-color:#fbbf24}
+.card b{display:block;font-size:1.1rem}
+.ico{font-size:2rem}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+canvas{display:block;width:100%;height:auto;max-width:520px;margin:auto;background:#070b1d;border-radius:16px;border:1px solid #ffffff25;touch-action:none}
+canvas.wide{max-width:100%}
+.row{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0;align-items:center}
+input[type=range]{width:100%;accent-color:#f59e0b}
+.val{font-size:1.15rem;font-weight:800}
+.rule{background:#10b98122;border-left:4px solid #10b981;padding:10px;border-radius:8px;margin-top:10px}
+.info{background:#3b82f622;border-left:4px solid #60a5fa;padding:10px;border-radius:8px;margin-top:10px}
+.cos{color:#38bdf8;font-weight:700}.sin{color:#fb7185;font-weight:700}.tan{color:#a3e635;font-weight:700}
+table{width:100%;border-collapse:collapse;text-align:center;margin-top:8px;font-size:.95rem}
+td,th{border:1px solid #ffffff30;padding:5px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;margin-top:12px}
+.opts button{padding:13px}
+.opts button.good{background:#059669}
+.opts button.bad{background:#dc2626;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.bar{height:9px;background:#ffffff20;border-radius:9px;overflow:hidden;margin:8px 0}
+.bar div{height:100%;background:linear-gradient(90deg,#10b981,#fbbf24);width:0}
+#fx{position:fixed;inset:0;pointer-events:none;width:100%;height:100%;background:none;border:0;max-width:none;z-index:10}
+.pop{font-size:4rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" onclick="go('home')">📐 Mission Angles 3AC</div>
+  <div class="stats"><span>⭐ <span id="xp">0</span> XP</span><span id="rank">Apprenti</span><button id="snd" aria-label="Son">🔊</button></div>
+  <nav id="nav"></nav>
+</header>
+<main>
+
+<section class="screen act" id="home">
+  <h1>Mission Angles &amp; Trigonométrie</h1>
+  <p class="center">Explore, manipule, observe, puis relève les défis. Programme de 3ᵉ année collège (Maroc).</p>
+  <p class="center" style="margin-top:12px"><button class="big" onclick="go('types')">🚀 Commencer l'aventure</button></p>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section class="screen" id="types">
+  <h2>1. Les types d'angles</h2>
+  <div class="row" id="typeTabs"></div>
+  <div class="two">
+    <canvas id="cvT" width="500" height="500"></canvas>
+    <div class="panel">
+      <div id="tInfo"></div>
+      <p style="margin-top:12px">Mesure réglable :</p>
+      <input type="range" id="tSlider" min="0" max="360" value="50">
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="circle">
+  <h2>2. Angles au centre et angles inscrits</h2>
+  <div class="row" id="circTabs"></div>
+  <div class="two">
+    <canvas id="cvC" width="500" height="500"></canvas>
+    <div class="panel"><div id="cInfo"></div><p style="margin-top:10px">👆 Fais glisser les points colorés sur le cercle.</p></div>
+  </div>
+</section>
+
+<section class="screen" id="trig">
+  <h2>3. Découvrir cosinus et sinus</h2>
+  <div class="two">
+    <canvas id="cvL" width="500" height="500"></canvas>
+    <div class="panel">
+      <div id="lText"></div>
+      <p style="margin-top:12px">Angle aigu x = <span class="val" id="lVal"></span></p>
+      <input type="range" id="lSlider" min="1" max="89" value="37">
+      <div class="row">
+        <button onclick="lesson(-1)">◀ Précédent</button>
+        <span id="lNum"></span>
+        <button onclick="lesson(1)">Suivant ▶</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="lab">
+  <h2>4. 🧪 Laboratoire : un tour sur le cercle</h2>
+  <div class="row">
+    <button id="play">▶ Lancer</button>
+    <button id="oneTurn">🔄 Un tour complet</button>
+    <button id="reset">⏮ Zéro</button>
+    <button id="speed">Vitesse ×1</button>
+    <button id="tanBtn">tan</button>
+    <button id="tone">🎵 Écouter le sinus</button>
+  </div>
+  <input type="range" id="labSlider" min="0" max="360" value="30">
+  <div class="two">
+    <canvas id="cvA" width="500" height="500"></canvas>
+    <div class="panel" id="labInfo"></div>
+  </div>
+  <h3 style="margin-top:14px">Variation des projections en fonction de x</h3>
+  <canvas id="cvG" class="wide" width="760" height="330"></canvas>
+  <div class="info">ℹ️ En 3AC, cos et sin sont définis pour un <b>angle aigu</b> (0° à 90°). Le tour complet est une <b>découverte</b> qui prépare le lycée : au-delà de 90°, on lit toujours cos x sur l'axe horizontal et sin x sur l'axe vertical, avec un signe.</div>
+</section>
+
+<section class="screen" id="game">
+  <h2>5. 🎯 Chasse au point</h2>
+  <div id="gStart" class="panel center">
+    <div class="pop">🎯</div>
+    <p>Place le point M au bon endroit du cercle trigonométrique. 10 cibles, 3 vies, 25 secondes par cible. Plus tu es rapide, plus tu marques !</p>
+    <p style="margin-top:12px"><button class="big" onclick="gameStart()">Jouer</button></p>
+  </div>
+  <div id="gPlay" style="display:none">
+    <div class="row"><span id="gHud" class="val"></span></div>
+    <div class="bar"><div id="gTime"></div></div>
+    <div class="two">
+      <canvas id="cvJ" width="500" height="500"></canvas>
+      <div class="panel"><h3 id="gTask"></h3><p id="gMsg">Touche le cercle pour placer M.</p><p style="margin-top:8px"><button id="gNext" style="display:none" onclick="gameNext()">Cible suivante ▶</button></p></div>
+    </div>
+  </div>
+  <div id="gEnd" class="panel center" style="display:none"></div>
+</section>
+
+<section class="screen" id="quiz">
+  <h2>6. 🧠 Les quiz</h2>
+  <div id="qStart" class="cards"></div>
+  <div id="qPlay" class="panel" style="display:none">
+    <div class="row" id="qHud"></div>
+    <div class="bar"><div id="qBar"></div></div>
+    <h3 id="qText"></h3>
+    <canvas id="cvQ" width="500" height="340"></canvas>
+    <div class="opts" id="qOpts"></div>
+    <div id="qExp"></div>
+  </div>
+  <div id="qEnd" class="panel center" style="display:none"></div>
+</section>
+</main>
+<canvas id="fx"></canvas>
+
+<script>
+const $=id=>document.getElementById(id), PI=Math.PI, D=PI/180;
+const norm=a=>((a%360)+360)%360;
+const fr=(n,d=3)=>(Math.abs(n)<1e-9?0:+n.toFixed(d)).toString().replace('.',',');
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- son ---------- */
+let AC=null,sound=true,osc=null,gain=null,toneOn=false;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function beep(f,d=.1,delay=0,type='sine'){if(!sound||!audio())return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+delay;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}
+const okSound=()=>[523,659,784].forEach((f,i)=>beep(f,.18,i*.08));
+const badSound=()=>{beep(180,.25,0,'sawtooth');beep(130,.3,.12,'sawtooth')};
+function setTone(on){toneOn=on;$('tone').classList.toggle('on',on);if(on&&audio()){osc=AC.createOscillator();gain=AC.createGain();gain.gain.value=.05;osc.connect(gain);gain.connect(AC.destination);osc.start()}else if(osc){osc.stop();osc=null}}
+$('snd').onclick=()=>{sound=!sound;$('snd').textContent=sound?'🔊':'🔇';if(!sound)setTone(false)};
+
+/* ---------- XP et effets ---------- */
+let xp=0;try{xp=+localStorage.getItem('xp3ac')||0}catch(e){}
+function addXP(n){xp+=n;try{localStorage.setItem('xp3ac',xp)}catch(e){}$('xp').textContent=xp;$('rank').textContent=xp<200?'🌱 Apprenti':xp<600?'🧭 Explorateur':xp<1500?'🏅 Géomètre':'👑 Maître'}
+let parts=[];const fx=$('fx'),fctx=fx.getContext('2d');
+function confetti(n=70){for(let i=0;i<n;i++)parts.push({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*14,vy:-Math.random()*13,l:80,c:`hsl(${rnd(0,360)},90%,60%)`})}
+function drawFx(){if(fx.width!==innerWidth||fx.height!==innerHeight){fx.width=innerWidth;fx.height=innerHeight}fctx.clearRect(0,0,fx.width,fx.height);parts=parts.filter(p=>p.l-->0);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.4;fctx.fillStyle=p.c;fctx.fillRect(p.x,p.y,7,7)})}
+
+/* ---------- dessin ---------- */
+const DPR=Math.min(window.devicePixelRatio||1,2),CV={};
+['cvT','cvC','cvL','cvA','cvG','cvJ','cvQ'].forEach(id=>{const c=$(id),w=c.width,h=c.height;c.width=w*DPR;c.height=h*DPR;const x=c.getContext('2d');x.setTransform(DPR,0,0,DPR,0,0);CV[id]={c,x,w,h}});
+let x; // contexte courant
+function use(id){const o=CV[id];x=o.x;x.clearRect(0,0,o.w,o.h)}
+function line(x1,y1,x2,y2,col='#cbd5e1',w=2,dash){x.beginPath();x.setLineDash(dash||[]);x.moveTo(x1,y1);x.lineTo(x2,y2);x.strokeStyle=col;x.lineWidth=w;x.stroke();x.setLineDash([])}
+function circ(cx,cy,r,col='#cbd5e1',w=2){x.beginPath();x.arc(cx,cy,r,0,2*PI);x.strokeStyle=col;x.lineWidth=w;x.stroke()}
+function dot(px,py,col='#fff',r=6){x.beginPath();x.arc(px,py,r,0,2*PI);x.fillStyle=col;x.fill()}
+function txt(s,px,py,col='#fff',size=17,al='center'){x.font=`bold ${size}px system-ui`;x.textAlign=al;x.textBaseline='middle';x.lineWidth=4;x.strokeStyle='#070b1d';x.strokeText(s,px,py);x.fillStyle=col;x.fillText(s,px,py)}
+/* secteur en degrés, sens direct de a à b */
+function sector(cx,cy,a,b,r,col,label,lr){const sw=norm(b-a)||(b!==a?360:0);if(!sw)return;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,r,-a*D,-(a+sw)*D,true);x.closePath();x.fillStyle=col+'55';x.fill();x.beginPath();x.arc(cx,cy,r,-a*D,-(a+sw)*D,true);x.strokeStyle=col;x.lineWidth=3;x.stroke();if(label){const m=(a+sw/2)*D,R=lr||r+22;txt(label,cx+R*Math.cos(m),cy-R*Math.sin(m),col)}}
+const pt=(cx,cy,r,a)=>[cx+r*Math.cos(a*D),cy-r*Math.sin(a*D)];
+const ray=(cx,cy,r,a,col,w)=>line(cx,cy,...pt(cx,cy,r,a),col,w);
+function mouse(id,e){const o=CV[id],r=o.c.getBoundingClientRect();return[(e.clientX-r.left)*o.w/r.width,(e.clientY-r.top)*o.h/r.height]}
+function drag(id,start,move){const c=CV[id].c;let on=false;c.addEventListener('pointerdown',e=>{on=true;c.setPointerCapture(e.pointerId);const p=mouse(id,e);start&&start(...p);move(...p)});c.addEventListener('pointermove',e=>{if(on)move(...mouse(id,e))});['pointerup','pointercancel'].forEach(n=>c.addEventListener(n,()=>on=false))}
+const angOf=(px,py,cx=250,cy=250)=>norm(Math.atan2(cy-py,px-cx)/D);
+
+/* ---------- navigation ---------- */
+const PAGES=[['home','🏠 Accueil'],['types','📏 Angles','Aigu, droit, obtus… et les paires d\'angles'],['circle','⭕ Cercle','Angle au centre, angle inscrit et propriétés'],['trig','📘 Cos & Sin','Introduction pas à pas avec le cercle de rayon 1'],['lab','🧪 Laboratoire','Observer les projections pendant un tour'],['game','🎯 Jeu','Chasse au point sur le cercle'],['quiz','🧠 Quiz','Teste tes connaissances']];
+let cur='home';
+PAGES.forEach(([id,n,d])=>{const b=document.createElement('button');b.textContent=n;b.id='n_'+id;b.onclick=()=>go(id);$('nav').appendChild(b);if(d){const c=document.createElement('div');c.className='card';c.innerHTML=`<span class="ico">${n.split(' ')[0]}</span><b>${n.slice(n.indexOf(' ')+1)}</b>${d}`;c.onclick=()=>go(id);$('cards').appendChild(c)}});
+function go(id){cur=id;document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('act',s.id===id));PAGES.forEach(p=>$('n_'+p[0]).classList.toggle('on',p[0]===id));if(id!=='lab')setTone(false);beep(440,.07);scrollTo(0,0)}
+function tabs(el,list,fn){list.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{[...$(el).children].forEach(c=>c.classList.remove('on'));b.classList.add('on');fn(i);beep(600,.06)};$(el).appendChild(b)});$(el).children[0].classList.add('on')}
+
+/* ---------- 1. types d'angles ---------- */
+let tMode=0,tA=50;
+const TT=['Nature','Complémentaires','Supplémentaires','Adjacents','Opposés par le sommet','Correspondants','Alternes-internes','Alternes-externes'];
+const limits=[[0,360],[1,89],[1,179],[20,80],[10,170],[30,150],[30,150],[30,150]],defs=[50,35,120,50,55,60,60,60];
+tabs('typeTabs',TT,i=>{tMode=i;const s=$('tSlider');s.min=limits[i][0];s.max=limits[i][1];s.value=tA=defs[i];tDraw()});
+$('tSlider').oninput=e=>{tA=+e.target.value;tDraw()};
+drag('cvT',null,(px,py)=>{if(tMode)return;let a=Math.round(angOf(px,py));if(a<8&&tA>300)a=360;else if(Math.abs(a-90)<3)a=90;else if(Math.abs(a-180)<3)a=180;else if(a<3)a=0;tA=a;$('tSlider').value=a;tDraw()});
+function nature(a){return a===0?['nul','= 0°']:a<90?['aigu','compris entre 0° et 90°']:a===90?['droit','= 90°']:a<180?['obtus','compris entre 90° et 180°']:a===180?['plat','= 180°']:a<360?['rentrant','compris entre 180° et 360°']:['plein','= 360°']}
+function tDraw(){use('cvT');const a=tA,c=250;let h='';
+if(tMode===0){ray(c,c,200,0,'#fff',4);ray(c,c,200,a,'#fbbf24',4);if(a===90){x.strokeStyle='#34d399';x.lineWidth=3;x.strokeRect(c,c-35,35,35);txt('90°',c+60,c-60,'#34d399')}else sector(c,c,0,a===360?360:a,70,'#34d399',a+'°',110);dot(c,c);dot(...pt(c,c,200,a),'#fbbf24',12);txt('O',c-18,c+18);
+const [n,d]=nature(a);h=`<h3>Angle ${n}</h3><p class="val">${a}°</p><p>Sa mesure est ${d}.</p><table><tr><th>Nul</th><th>Aigu</th><th>Droit</th><th>Obtus</th><th>Plat</th><th>Rentrant</th><th>Plein</th></tr><tr><td>0°</td><td>&lt;90°</td><td>90°</td><td>&lt;180°</td><td>180°</td><td>&lt;360°</td><td>360°</td></tr></table><p>👆 Tu peux aussi tourner le côté jaune.</p>`}
+else if(tMode<3){const tot=tMode===1?90:180,ox=tot===90?120:250,oy=350,R=tot===90?270:220;ray(ox,oy,R,0,'#fff',3);ray(ox,oy,R,tot,'#fff',3);ray(ox,oy,R,a,'#fbbf24',4);sector(ox,oy,0,a,75,'#38bdf8',a+'°',110);sector(ox,oy,a,tot,60,'#fb7185',(tot-a)+'°',95);dot(ox,oy);
+h=`<h3>Angles ${tMode===1?'complémentaires':'supplémentaires'}</h3><p class="val">${a}° + ${tot-a}° = ${tot}°</p><div class="rule">Deux angles sont ${tMode===1?'complémentaires':'supplémentaires'} si la somme de leurs mesures est ${tot}°.</div>`}
+else if(tMode===3){const b=60;ray(150,370,290,0,'#fff',3);ray(150,370,290,a,'#fbbf24',4);ray(150,370,290,a+b,'#fff',3);sector(150,370,0,a,100,'#38bdf8',a+'°');sector(150,370,a,a+b,80,'#fb7185',b+'°');dot(150,370);txt('O',135,388);
+h=`<h3>Angles adjacents</h3><div class="rule">Ils ont le même sommet, un côté commun (en jaune) et sont situés de part et d'autre de ce côté.</div><p>Ici leur réunion mesure ${a+b}°.</p>`}
+else if(tMode===4){line(30,c,470,c,'#fff',3);line(...pt(c,c,220,a),...pt(c,c,220,a+180),'#fbbf24',3);sector(c,c,0,a,60,'#38bdf8',a+'°',90);sector(c,c,180,180+a,60,'#38bdf8',a+'°',90);sector(c,c,a,180,40,'#fb7185',(180-a)+'°',70);sector(c,c,180+a,360,40,'#fb7185',(180-a)+'°',70);dot(c,c);
+h=`<h3>Angles opposés par le sommet</h3><div class="rule">Deux angles opposés par le sommet ont <b>la même mesure</b>.</div><p>Les angles voisins sont supplémentaires : ${a}° + ${180-a}° = 180°.</p>`}
+else{const k=1/Math.tan(a*D),P=[250+80*k,170],Q=[250-80*k,330];line(20,170,480,170,'#fff',3);line(20,330,480,330,'#fff',3);line(...pt(...Q,110,a+180),...pt(...P,110,a),'#fbbf24',3);txt('(D)',460,150);txt('(D′)',460,310);
+let s1,s2,m=a;if(tMode===5){s1=[0,a];s2=[0,a]}else if(tMode===6){s1=[180,180+a];s2=[0,a]}else{s1=[a,180];s2=[180+a,360];m=180-a}
+sector(...P,...s1,45,'#38bdf8',m+'°',68);sector(...Q,...s2,45,'#fb7185',m+'°',68);dot(...P);dot(...Q);
+h=`<h3>Angles ${TT[tMode].toLowerCase()}</h3><p>${tMode===5?'Ils sont du même côté de la sécante, dans la même position par rapport à chaque droite.':tMode===6?'Ils sont de part et d\'autre de la sécante, <b>entre</b> les deux droites.':'Ils sont de part et d\'autre de la sécante, <b>à l\'extérieur</b> des deux droites.'}</p><div class="rule">Comme (D) // (D′), ces angles ont la même mesure : ${m}°.<br>Réciproquement, s'ils sont égaux, alors les droites sont parallèles.</div>`}
+$('tInfo').innerHTML=h}
+
+/* ---------- 2. cercle ---------- */
+let cM=0,P=[],held=-1,frac=.5;
+const CT=['Centre & inscrit','Même arc','Demi-cercle','Quadrilatère inscrit','Tangente et corde'];
+const initP=[{A:210,B:330,M:90},{A:210,B:330,M:70,N:130},{A:180,B:0,M:65},{A:40,B:130,C:220,D:320},{B:20,M:150}];
+const COL={A:'#38bdf8',B:'#38bdf8',C:'#38bdf8',D:'#38bdf8',M:'#fbbf24',N:'#f472b6'};
+function cSet(i){cM=i;P=Object.assign({},initP[i]);frac=.5;cDraw()}
+tabs('circTabs',CT,cSet);
+const R=190;
+function movable(){return cM===2?['M']:Object.keys(P)}
+drag('cvC',(px,py)=>{let best=1e9;movable().forEach(k=>{const q=pt(250,250,R,P[k]),d=Math.hypot(q[0]-px,q[1]-py);if(d<best){best=d;held=k}});if(best>60)held=-1},(px,py)=>{
+ if(held===-1)return;const a=Math.round(angOf(px,py));
+ const others=Object.keys(P).filter(k=>k!==held);
+ if(cM===3){const K='ABCD',i=K.indexOf(held),p=P[K[(i+3)%4]],n=P[K[(i+1)%4]],g=norm(n-p),r=norm(a-p);if(r<15||r>g-15)return}
+ else if(cM===4){if(held==='B'){const s=norm(a-270);if(s<30||s>330)return}else{const s=norm(a-P.B),len=norm(270-P.B);if(s<8||s>len-8)return;frac=s/len}}
+ else if(others.some(k=>Math.min(norm(P[k]-a),norm(a-P[k]))<8))return;
+ P[held]=a;if(cM===4&&held==='B')P.M=norm(P.B+frac*norm(270-P.B));cDraw()});
+const Q=k=>pt(250,250,R,P[k]);
+const dir=(p,q)=>norm(Math.atan2(p[1]-q[1],q[0]-p[0])/D);
+function ang(v,p,q,r,col,label){let a=dir(v,p),b=dir(v,q);if(norm(b-a)>180)[a,b]=[b,a];sector(...v,a,b,r,col,label)}
+/* arc AB intercepté par un angle inscrit en m */
+function arcOf(m){const inAB=norm(P[m]-P.A)<norm(P.B-P.A),s=inAB?P.B:P.A,e=inAB?P.A:P.B;return{s,e,v:norm(e-s)}}
+const seg=(a,b,col,w)=>line(...a,...b,col,w);
+function arcHi(s,e){x.beginPath();x.arc(250,250,R,-s*D,-(s+norm(e-s))*D,true);x.strokeStyle='#fb7185';x.lineWidth=7;x.stroke()}
+function cDraw(){use('cvC');const O=[250,250];circ(250,250,R);let h='';
+if(cM<3){const m=arcOf('M');arcHi(m.s,m.e);seg(Q('M'),Q('A'),'#fbbf24',3);seg(Q('M'),Q('B'),'#fbbf24',3);ang(Q('M'),Q('A'),Q('B'),38,'#fbbf24',fr(m.v/2,1)+'°');
+ if(cM===0){seg(O,Q('A'),'#34d399',3);seg(O,Q('B'),'#34d399',3);sector(250,250,m.s,m.e,42,'#34d399',m.v+'°');
+  h=`<h3>Angle au centre et angle inscrit</h3><p><b style="color:#34d399">Angle au centre AOB</b> : son sommet est le centre O.<br><b style="color:#fbbf24">Angle inscrit AMB</b> : son sommet M est sur le cercle et ses côtés recoupent le cercle.<br>Ils interceptent le même <b style="color:#fb7185">arc</b> AB.</p><p class="val">${fr(m.v/2,1)}° = ${m.v}° ÷ 2</p><div class="rule">La mesure d'un angle inscrit est égale à la <b>moitié</b> de celle de l'angle au centre qui intercepte le même arc : AOB = 2 × AMB.</div>${m.v>180?'<div class="info">Ici l\'angle au centre associé à l\'arc est rentrant.</div>':''}`}
+ if(cM===1){const n=arcOf('N');seg(Q('N'),Q('A'),'#f472b6',3);seg(Q('N'),Q('B'),'#f472b6',3);ang(Q('N'),Q('A'),Q('B'),38,'#f472b6',fr(n.v/2,1)+'°');const same=n.s===m.s;
+  h=`<h3>Deux angles inscrits</h3><p class="val">AMB = ${fr(m.v/2,1)}° &nbsp; ANB = ${fr(n.v/2,1)}°</p>${same?'<div class="rule">✅ Deux angles inscrits qui interceptent le <b>même arc</b> ont la <b>même mesure</b>.</div>':'<div class="info">🔁 N est maintenant de l\'autre côté de (AB) : les deux angles interceptent des arcs différents et sont <b>supplémentaires</b> (somme 180°).</div>'}`}
+ if(cM===2){seg(Q('A'),Q('B'),'#fff',3);h=`<h3>Angle inscrit dans un demi-cercle</h3><p>[AB] est un <b>diamètre</b>.</p><p class="val">AMB = 90°</p><div class="rule">Si M est sur le cercle de diamètre [AB] (M ≠ A, B), alors le triangle AMB est <b>rectangle en M</b>. L'angle au centre est plat (180°), donc sa moitié vaut 90°.</div>`}}
+else if(cM===3){const K='ABCD',v={};K.split('').forEach((k,i)=>{const p=K[(i+3)%4],n=K[(i+1)%4];v[k]=norm(P[p]-P[n])/2;seg(Q(k),Q(n),'#fff',3)});K.split('').forEach((k,i)=>ang(Q(k),Q(K[(i+3)%4]),Q(K[(i+1)%4]),30,i%2?'#f472b6':'#fbbf24'));
+ h=`<h3>Quadrilatère inscrit dans un cercle</h3><p class="val" style="color:#fbbf24">A + C = ${fr(v.A,1)}° + ${fr(v.C,1)}° = ${fr(v.A+v.C,1)}°</p><p class="val" style="color:#f472b6">B + D = ${fr(v.B,1)}° + ${fr(v.D,1)}° = ${fr(v.B+v.D,1)}°</p><div class="rule">Dans un quadrilatère inscrit (convexe), les angles <b>opposés</b> sont <b>supplémentaires</b>.</div>`}
+else{const A=pt(250,250,R,270),s=norm(P.B-270);arcHi(270,P.B);line(30,A[1],470,A[1],'#a3e635',3);seg(A,Q('B'),'#38bdf8',3);seg(Q('M'),A,'#fbbf24',3);seg(Q('M'),Q('B'),'#fbbf24',3);sector(...A,0,s/2,45,'#a3e635',fr(s/2,1)+'°',70);ang(Q('M'),A,Q('B'),35,'#fbbf24',fr(s/2,1)+'°');dot(...A,'#38bdf8',9);txt('A',A[0],A[1]+22);txt('T',450,A[1]-16,'#a3e635');
+ h=`<h3>Angle formé par une tangente et une corde <small>(pour aller plus loin)</small></h3><div class="rule">L'angle entre la tangente (AT) et la corde [AB] est égal à l'angle inscrit AMB qui intercepte l'arc AB (en rouge).</div><p class="val">TAB = AMB = ${fr(s/2,1)}°</p>`}
+dot(250,250);txt('O',262,266);
+Object.keys(P).forEach(k=>{dot(...Q(k),COL[k],10);txt(k,...pt(250,250,R+24,P[k]),COL[k],20)});
+$('cInfo').innerHTML=h}
+
+/* ---------- cercle trigonométrique ---------- */
+function unit(a,o={}){const c=250,r=o.r||185,co=Math.cos(a*D),si=Math.sin(a*D),M=pt(c,c,r,a);
+ for(let i=-1;i<=1;i+=.5){line(c+i*r,c-r,c+i*r,c+r,'#ffffff12',1);line(c-r,c-i*r,c+r,c-i*r,'#ffffff12',1)}
+ line(15,c,485,c,'#94a3b8',2);line(c,485,c,15,'#94a3b8',2);txt('x',488,c-14,'#94a3b8',14);txt('y',c+14,14,'#94a3b8',14);
+ circ(c,c,r);txt('O',c-14,c+15,'#fff',15);txt('I(1;0)',c+r+4,c+18,'#fff',13);txt('J(0;1)',c+28,c-r-12,'#fff',13);txt('-1',c-r-14,c+16,'#94a3b8',13);txt('-1',c+16,c+r+14,'#94a3b8',13);
+ if(o.point===false)return;
+ sector(c,c,0,a,42,'#fbbf24',Math.round(a)+'°',62);
+ if(o.fill){x.beginPath();x.moveTo(c,c);x.lineTo(M[0],c);x.lineTo(...M);x.closePath();x.fillStyle='#ffffff18';x.fill();if(Math.abs(co)>.12&&Math.abs(si)>.12){x.strokeStyle='#fff';x.lineWidth=1.5;x.strokeRect(M[0]-(co>0?12:0),c-(si>0?12:0),12,12)}}
+ line(c,c,...M,'#fff',3);
+ if(o.cos!==false){line(...M,M[0],c,'#38bdf8',2,[6,5]);line(c,c,M[0],c,'#38bdf8',7);dot(M[0],c,'#38bdf8',8);if(!o.hide)txt('cos = '+fr(co,2),(c+M[0])/2,c+(si>=0?36:-32),'#38bdf8',15)}
+ if(o.sin!==false){line(...M,c,M[1],'#fb7185',2,[6,5]);line(c,c,c,M[1],'#fb7185',7);dot(c,M[1],'#fb7185',8);if(!o.hide)txt('sin = '+fr(si,2),c+(co>=0?-52:52),(c+M[1])/2,'#fb7185',15)}
+ if(o.tan&&Math.abs(co)>.02){const t=si/co,y=c-r*t;line(c+r,0,c+r,500,'#a3e63566',2);line(c,c,c+r,y,'#a3e63599',1.5,[4,4]);line(c+r,c,c+r,y,'#a3e635',5);dot(c+r,y,'#a3e635');txt('tan = '+fr(t,2),c+r-44,Math.max(20,Math.min(480,y)),'#a3e635',14)}
+ dot(...M,'#fbbf24',10);txt(o.hide?'M':'M',...pt(c,c,r+20,a),'#fbbf24',20)}
+
+/* ---------- 3. leçon ---------- */
+let step=0,lA=37;
+const L=[
+ [{cos:false,sin:false,point:false},()=>`<h3>① Le cercle trigonométrique</h3><p>C'est un cercle de centre O, origine d'un repère orthonormé, et de <b>rayon 1</b>.</p><div class="info">Il coupe les axes en I(1;0) et J(0;1). On tourne dans le sens inverse des aiguilles d'une montre : c'est le <b>sens direct</b>.</div>`],
+ [{cos:false,sin:false},()=>`<h3>② Un angle, un point</h3><p>Pour chaque angle x, on place le point M du cercle tel que IOM = x.</p><div class="rule">OM = 1 (c'est le rayon). Fais varier x et regarde M se déplacer.</div>`],
+ [{sin:false},a=>`<h3>③ Le <span class="cos">cosinus</span></h3><p>On projette M <b>verticalement</b> sur l'axe (OI).</p><div class="rule"><span class="cos">cos x = abscisse de M</span></div><p class="val cos">cos ${a}° ≈ ${fr(Math.cos(a*D))}</p><p>Quand x augmente de 0° à 90°, le cosinus <b>diminue</b> de 1 à 0.</p>`],
+ [{cos:false},a=>`<h3>④ Le <span class="sin">sinus</span></h3><p>On projette M <b>horizontalement</b> sur l'axe (OJ).</p><div class="rule"><span class="sin">sin x = ordonnée de M</span></div><p class="val sin">sin ${a}° ≈ ${fr(Math.sin(a*D))}</p><p>Quand x augmente de 0° à 90°, le sinus <b>augmente</b> de 0 à 1.</p>`],
+ [{fill:true},a=>`<h3>⑤ Lien avec le triangle rectangle</h3><p>Soit H le projeté de M sur (OI). Le triangle OHM est rectangle en H, d'hypoténuse OM = 1.</p><div class="rule"><span class="cos">cos x = côté adjacent / hypoténuse = OH / OM = OH</span><br><span class="sin">sin x = côté opposé / hypoténuse = HM / OM = HM</span></div><p>Pour un angle aigu : 0 &lt; cos x &lt; 1 et 0 &lt; sin x &lt; 1.</p>`],
+ [{fill:true},a=>{const c=Math.cos(a*D),s=Math.sin(a*D);return`<h3>⑥ La relation fondamentale</h3><p>Pythagore dans OHM : OH² + HM² = OM² = 1.</p><div class="rule"><b>cos² x + sin² x = 1</b></div><p class="val">${fr(c*c)} + ${fr(s*s)} = 1</p><p>Exemple : si cos x = 0,6 alors sin² x = 1 − 0,36 = 0,64, donc sin x = 0,8.</p>`}],
+ [{fill:true,tan:true},a=>`<h3>⑦ La <span class="tan">tangente</span></h3><div class="rule"><span class="tan">tan x = sin x / cos x = côté opposé / côté adjacent</span></div><p>Elle se lit sur la droite tangente au cercle en I.</p><p class="val tan">tan ${a}° ≈ ${fr(Math.tan(a*D))}</p>`],
+ [{fill:true},a=>`<h3>⑧ Angles complémentaires</h3><div class="rule">Si x + y = 90° :<br>cos x = sin y &nbsp;et&nbsp; sin x = cos y<br>tan x × tan y = 1</div><p class="val">cos ${a}° = sin ${90-a}° ≈ ${fr(Math.cos(a*D))}</p>`],
+ [{fill:true},a=>`<h3>⑨ Les angles remarquables</h3><table><tr><th>x</th><th>30°</th><th>45°</th><th>60°</th></tr><tr><th class="sin">sin x</th><td>1/2</td><td>√2/2</td><td>√3/2</td></tr><tr><th class="cos">cos x</th><td>√3/2</td><td>√2/2</td><td>1/2</td></tr><tr><th class="tan">tan x</th><td>√3/3</td><td>1</td><td>√3</td></tr></table><div class="row">${[30,45,60].map(v=>`<button onclick="setL(${v})">${v}°</button>`).join('')}</div>`],
+ [{fill:true},a=>`<h3>⑩ Et si l'hypoténuse n'est pas 1 ?</h3><p>Les longueurs sont multipliées par l'hypoténuse (triangles semblables).</p><div class="rule">adjacent = hypoténuse × cos x<br>opposé = hypoténuse × sin x</div><p class="val">Si hypoténuse = 10 cm :<br><span class="cos">adjacent ≈ ${fr(10*Math.cos(a*D),2)} cm</span><br><span class="sin">opposé ≈ ${fr(10*Math.sin(a*D),2)} cm</span></p><p><button onclick="go('lab')">Passer au laboratoire 🧪</button></p>`]
+];
+function lDraw(){use('cvL');unit(lA,L[step][0]);$('lText').innerHTML=L[step][1](lA);$('lVal').textContent=lA+'°';$('lNum').textContent=(step+1)+' / '+L.length}
+function lesson(d){const n=Math.max(0,Math.min(L.length-1,step+d));if(n>step)addXP(2);step=n;beep(500+step*40,.08);lDraw()}
+function setL(v){lA=v;$('lSlider').value=v;lDraw()}
+$('lSlider').oninput=e=>{lA=+e.target.value;lDraw()};
+
+/* ---------- 4. laboratoire ---------- */
+let la=30,playing=false,stopAt=null,spd=1,showTan=false,seen=new Set(),rewarded=false;
+function labPlay(v){playing=v;$('play').textContent=v?'⏸ Pause':'▶ Lancer'}
+$('play').onclick=()=>{stopAt=null;labPlay(!playing)};
+$('oneTurn').onclick=()=>{la=0;stopAt=360;labPlay(true)};
+$('reset').onclick=()=>{la=0;labPlay(false);labDraw()};
+$('speed').onclick=e=>{spd=spd===1?2:spd===2?.4:1;e.target.textContent='Vitesse ×'+String(spd).replace('.',',')};
+$('tanBtn').onclick=e=>{showTan=!showTan;e.target.classList.toggle('on',showTan);labDraw()};
+$('tone').onclick=()=>setTone(!toneOn);
+$('labSlider').oninput=e=>{la=+e.target.value;labPlay(false);labDraw()};
+drag('cvA',()=>labPlay(false),(px,py)=>{la=Math.round(angOf(px,py));labDraw()});
+drag('cvG',()=>labPlay(false),px=>{la=Math.round(Math.max(0,Math.min(360,(px-45)/695*360)));labDraw()});
+function labDraw(){const a=la,c=Math.cos(a*D),s=Math.sin(a*D);use('cvA');unit(a,{tan:showTan,fill:true});$('labSlider').value=a;
+ use('cvG');const X=v=>45+v/360*695,Y=v=>165-v*130;
+ [-1,-.5,0,.5,1].forEach(v=>{line(45,Y(v),740,Y(v),v?'#ffffff18':'#94a3b8',1);txt(fr(v),22,Y(v),'#94a3b8',13)});
+ for(let d=0;d<=360;d+=90){line(X(d),30,X(d),300,'#ffffff25',1);txt(d+'°',X(d),315,'#94a3b8',14)}
+ [['#38bdf8',Math.cos],['#fb7185',Math.sin]].forEach(([col,f])=>{[[360,col+'30',2],[a,col,4]].forEach(([end,cc,w])=>{x.beginPath();for(let d=0;d<=end;d+=2)x.lineTo(X(d),Y(f(d*D)));x.lineTo(X(end),Y(f(end*D)));x.strokeStyle=cc;x.lineWidth=w;x.stroke()})});
+ line(X(a),30,X(a),300,'#fbbf24',2,[5,5]);line(X(a),165,X(a),Y(c),'#38bdf8',4);line(X(a)+5,165,X(a)+5,Y(s),'#fb7185',4);dot(X(a),Y(c),'#38bdf8');dot(X(a),Y(s),'#fb7185');txt('— cos x',90,16,'#38bdf8',15);txt('— sin x',180,16,'#fb7185',15);
+ const r=Math.round(a)%360,q=r%90===0?null:Math.floor(r/90);
+ const Qd=[['I',' + ',' + ','diminue ↘','augmente ↗'],['II',' − ',' + ','diminue ↘','diminue ↘'],['III',' − ',' − ','augmente ↗','diminue ↘'],['IV',' + ',' − ','augmente ↗','augmente ↗']];
+ $('labInfo').innerHTML=`<p class="val">x = ${Math.round(a)}°</p><p class="val cos">cos x ≈ ${fr(c)}</p><div class="bar"><div style="width:${Math.abs(c)*100}%;background:#38bdf8"></div></div><p class="val sin">sin x ≈ ${fr(s)}</p><div class="bar"><div style="width:${Math.abs(s)*100}%;background:#fb7185"></div></div>${showTan?`<p class="val tan">tan x ${Math.abs(c)<.01?': non définie':'≈ '+fr(s/c)}</p>`:''}<p>cos² x + sin² x = ${fr(c*c)} + ${fr(s*s)} = <b>1</b></p><div class="rule">${q===null?'M est sur un axe : l\'une des projections vaut 0 et l\'autre vaut 1 ou −1.':`<b>Quadrant ${Qd[q][0]}</b><br><span class="cos">cos : signe${Qd[q][1]}, ${Qd[q][3]}</span><br><span class="sin">sin : signe${Qd[q][2]}, ${Qd[q][4]}</span>`}</div><p style="margin-top:8px">👆 Fais glisser M ou la courbe.</p>`}
+function labStep(dt){if(!playing)return;const prev=la;la+=45*spd*dt;if(stopAt&&la>=360){la=360;labPlay(false);stopAt=null;okSound();confetti(40);if(!rewarded){addXP(20);rewarded=true}}else if(la>=360)la-=360;if(Math.floor(la/90)!==Math.floor(prev/90))beep(700,.08);labDraw()}
+
+/* ---------- 5. jeu ---------- */
+let G=null;
+const VAL={'0':0,'1/2':.5,'√2/2':Math.SQRT1_2,'√3/2':Math.sqrt(3)/2,'1':1};
+function sym(v){const k=Object.keys(VAL).find(k=>Math.abs(VAL[k]-Math.abs(v))<1e-6);return (v<-1e-6?'−':'')+k}
+const ANG=[0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330];
+function gameStart(){audio();G={n:0,score:0,lives:3,combo:0};$('gStart').style.display=$('gEnd').style.display='none';$('gPlay').style.display='block';gameNext()}
+function gameNext(){if(G.lives<=0||G.n>=10)return gameEnd();G.n++;const easy=G.n<=3;G.t=ANG[easy?rnd(1,4):rnd(0,ANG.length-1)];G.time=25;G.done=false;G.pick=null;
+ const c=Math.cos(G.t*D),s=Math.sin(G.t*D),type=easy?0:rnd(0,3);
+ let task=`Place M tel que x = ${G.t}°`;
+ if(type===1)task=`cos x = ${sym(c)} et sin x = ${sym(s)}`;
+ if(type===2&&G.t%90)task=`cos x = ${sym(c)} et sin x ${s>0?'>':'<'} 0`;
+ if(type===3&&G.t%90)task=`sin x = ${sym(s)} et cos x ${c>0?'>':'<'} 0`;
+ G.task=task;$('gTask').textContent='🎯 '+task;$('gMsg').textContent='Touche le cercle pour placer M.';$('gNext').style.display='none';gHud();gDraw()}
+function gHud(){$('gHud').innerHTML=`Cible ${G.n}/10 &nbsp; ${'❤️'.repeat(G.lives)}${'🖤'.repeat(3-G.lives)} &nbsp; Score ${G.score} &nbsp; ${G.combo>1?'🔥×'+G.combo:''}`}
+function gDraw(){use('cvJ');unit(0,{point:false});if(!G)return;ANG.forEach(a=>dot(...pt(250,250,185,a),'#64748b',5));
+ if(G.done){unit(G.t,{hide:false});if(G.pick!==null&&G.pick!==G.t){line(250,250,...pt(250,250,185,G.pick),'#ef4444',3,[5,5]);dot(...pt(250,250,185,G.pick),'#ef4444',9)}}}
+function gAnswer(a){if(!G||G.done)return;G.done=true;G.pick=a;
+ if(a===G.t){G.combo++;const p=100+Math.ceil(G.time)*4+(G.combo-1)*20;G.score+=p;addXP(10);okSound();confetti(35);$('gMsg').innerHTML=`✅ Bravo ! +${p} points`}
+ else{G.combo=0;G.lives--;badSound();$('gMsg').innerHTML=`❌ ${a===null?'Temps écoulé !':'Raté ('+a+'°).'} La bonne réponse était <b>${G.t}°</b>.`}
+ $('gMsg').innerHTML+=`<br><span class="cos">cos ${G.t}° = ${sym(Math.cos(G.t*D))}</span> · <span class="sin">sin ${G.t}° = ${sym(Math.sin(G.t*D))}</span>`;
+ $('gNext').style.display='inline-block';$('gNext').textContent=G.lives<=0||G.n>=10?'Voir le résultat':'Cible suivante ▶';gHud();gDraw()}
+CV.cvJ.c.addEventListener('pointerdown',e=>{const [px,py]=mouse('cvJ',e),d=Math.hypot(px-250,py-250);if(d<110||d>250)return;const a=angOf(px,py),dist=v=>Math.min(norm(a-v),norm(v-a));gAnswer(ANG.reduce((b,v)=>dist(v)<dist(b)?v:b))});
+function gameEnd(){$('gPlay').style.display='none';const e=$('gEnd');e.style.display='block';let best=0;try{best=+localStorage.getItem('best3ac')||0;if(G.score>best){best=G.score;localStorage.setItem('best3ac',best)}}catch(x){}
+ e.innerHTML=`<div class="pop">${G.lives>0?'🏆':'💥'}</div><h2>${G.lives>0?'Mission accomplie !':'Game Over'}</h2><p class="val">Score : ${G.score}</p><p>Meilleur score : ${Math.max(best,G.score)}</p><p style="margin-top:12px"><button class="big" onclick="gameStart()">Rejouer</button></p>`;if(G.lives>0)confetti(120);G=null}
+
+/* ---------- 6. quiz ---------- */
+function q(t,good,bad,exp,fig){return{t,good,opts:shuffle([good,...[...new Set(bad)].filter(b=>b!==good).slice(0,3)]),exp,fig}}
+const figAngle=a=>()=>{ray(250,250,190,0,'#fff',4);ray(250,250,190,a,'#fbbf24',4);sector(250,250,0,a,55,'#34d399','?',80);dot(250,250)};
+function figCircle(c,askCentral,diam){return()=>{const O=[250,170],r=140,A=pt(...O,r,270-c/2),B=pt(...O,r,270+c/2),M=pt(...O,r,diam?65:100);circ(...O,r);seg(M,A,'#fbbf24',3);seg(M,B,'#fbbf24',3);if(diam)seg(A,B,'#fff',3);else{seg(O,A,'#34d399',3);seg(O,B,'#34d399',3);sector(...O,270-c/2,270+c/2,32,'#34d399',askCentral?'?':c+'°',52)}ang(M,A,B,32,'#fbbf24',askCentral?c/2+'°':'?');dot(...O);txt('O',265,160);[['A',A],['B',B],['M',M]].forEach(([n,p])=>{dot(...p);txt(n,p[0]+(p[0]-250)*.14,p[1]+(p[1]-170)*.14)})}}
+function figTri(adj,opp,hyp){return()=>{const A=[90,270],H=[390,270],C=[390,60];seg(A,H,'#38bdf8',4);seg(H,C,'#fb7185',4);seg(A,C,'#fff',4);x.strokeStyle='#fff';x.strokeRect(370,250,20,20);sector(...A,0,35,50,'#fbbf24','x',68);txt('A',70,280);txt('B',410,280);txt('C',410,50);txt(adj,240,295,'#38bdf8');txt(opp,430,165,'#fb7185');txt(hyp,215,145)}}
+const deg=a=>a.map(v=>v+'°');
+const GEN={
+angles:[
+ ()=>{const a=[rnd(4,16)*5,90,rnd(20,34)*5,180,rnd(40,68)*5][rnd(0,4)];return q('Quelle est la nature de cet angle ('+a+'°) ?',nature(a)[0],shuffle(['aigu','droit','obtus','plat','rentrant','plein']),`Un angle de ${a}° est ${nature(a)[0]}.`,figAngle(a))},
+ ()=>{const a=rnd(12,78);return q(`Quel est le complémentaire d'un angle de ${a}° ?`,90-a+'°',deg([180-a,90+a,100-a,a]),`90° − ${a}° = ${90-a}°.`)},
+ ()=>{const a=rnd(20,160);return q(`Quel est le supplémentaire d'un angle de ${a}° ?`,180-a+'°',deg([Math.abs(90-a),360-a,190-a,a]),`180° − ${a}° = ${180-a}°.`)},
+ ()=>{const a=rnd(25,75);return q(`(D) // (D′). Un angle mesure ${a}°. Son alterne-interne mesure :`,a+'°',deg([180-a,90-a,2*a]),'Avec des droites parallèles, les angles alternes-internes sont égaux.')},
+ ()=>{const a=rnd(35,85);return q(`Deux droites sécantes forment un angle de ${a}°. L'angle opposé par le sommet mesure :`,a+'°',deg([180-a,90-a,360-a]),'Les angles opposés par le sommet sont égaux.')},
+ ()=>{const a=rnd(30,80),b=rnd(30,70);return q(`Dans un triangle, deux angles mesurent ${a}° et ${b}°. Le troisième mesure :`,180-a-b+'°',deg([a+b,190-a-b,170-a-b,360-a-b]),`La somme des angles d'un triangle vaut 180° : 180 − ${a} − ${b}.`)}
+],
+cercle:[
+ ()=>{const c=rnd(4,8)*20;return q(`L'angle au centre AOB mesure ${c}°. Combien mesure l'angle inscrit AMB ?`,c/2+'°',deg([c,2*c,180-c,180-c/2]),`Angle inscrit = angle au centre ÷ 2 = ${c/2}°.`,figCircle(c,false))},
+ ()=>{const c=rnd(4,8)*20;return q(`L'angle inscrit AMB mesure ${c/2}°. Combien mesure l'angle au centre AOB ?`,c+'°',deg([c/2,c/4,180-c/2,360-c]),`Angle au centre = 2 × angle inscrit = ${c}°.`,figCircle(c,true))},
+ ()=>q('[AB] est un diamètre et M un point du cercle. Que vaut AMB ?','90°',['45°','180°','60°'],'Un angle inscrit dans un demi-cercle est droit.',figCircle(180,false,true)),
+ ()=>{const a=rnd(55,125);return q(`ABCD est inscrit dans un cercle et A = ${a}°. Que vaut l'angle opposé C ?`,180-a+'°',deg([a,360-a,190-a,2*a]),'Les angles opposés d\'un quadrilatère inscrit sont supplémentaires.')},
+ ()=>{const a=rnd(25,70);return q(`AMB et ANB sont inscrits et interceptent le même arc. AMB = ${a}°. ANB = ?`,a+'°',deg([2*a,180-a,90-a]),'Même arc intercepté, donc même mesure.')},
+ ()=>q('Où se trouve le sommet d\'un angle inscrit ?','Sur le cercle',['Au centre','À l\'extérieur du cercle','Sur un rayon, à l\'intérieur'],'Le sommet est sur le cercle et les côtés recoupent le cercle.')
+],
+trigo:[
+ ()=>q('Sur le cercle trigonométrique, cos x est :','l\'abscisse de M',['l\'ordonnée de M','la longueur de l\'arc','le rayon'],'cos = axe horizontal, sin = axe vertical.'),
+ ()=>{const T=[['sin 30°','1/2'],['cos 60°','1/2'],['cos 30°','√3/2'],['sin 60°','√3/2'],['cos 45°','√2/2'],['tan 45°','1'],['tan 60°','√3'],['tan 30°','√3/3']],[e,v]=T[rnd(0,7)];return q(`Que vaut ${e} ?`,v,shuffle(['1/2','√3/2','√2/2','1','√3','√3/3']),`${e} = ${v} (angle remarquable).`)},
+ ()=>{const [a,b,h]=[[3,4,5],[6,8,10],[5,12,13],[8,15,17]][rnd(0,3)],k=rnd(0,2),n=['cos x','sin x','tan x'][k],g=[`${a}/${h}`,`${b}/${h}`,`${b}/${a}`][k];return q(`Dans ce triangle rectangle, ${n} = ?`,g,shuffle([`${a}/${h}`,`${b}/${h}`,`${b}/${a}`,`${a}/${b}`,`${h}/${a}`]),['cos = adjacent / hypoténuse','sin = opposé / hypoténuse','tan = opposé / adjacent'][k],figTri('AB = '+a,'BC = '+b,'AC = '+h))},
+ ()=>{const [c,s]=[['0,6','0,8'],['0,8','0,6'],['5/13','12/13'],['8/17','15/17']][rnd(0,3)];return q(`x est aigu et cos x = ${c}. Que vaut sin x ?`,s,['0,4','0,2','1','7/13','9/17'],'sin² x = 1 − cos² x, puis on prend la racine positive.')},
+ ()=>{const a=rnd(10,40);return q(`cos ${a}° est égal à :`,`sin ${90-a}°`,[`sin ${a}°`,`cos ${90-a}°`,`tan ${90-a}°`],'Angles complémentaires : le cosinus de l\'un est le sinus de l\'autre.')},
+ ()=>{const h=rnd(3,10)*2;return q(`Hypoténuse ${h} cm et angle x = 60°. Longueur du côté adjacent ?`,h/2+' cm',[h+' cm',2*h+' cm',h/4+' cm',h-1+' cm'],`adjacent = ${h} × cos 60° = ${h/2} cm.`,figTri('?','',h+' cm'))},
+ ()=>q('Quand x aigu augmente, cos x :','diminue',['augmente','reste constant','vaut toujours 1'],'Le projeté sur l\'axe horizontal se rapproche de O.'),
+ ()=>{const e=['cos² x + sin² x','cos² 37° + sin² 37°'][rnd(0,1)];return q(`${e} = ?`,'1',['0','2','tan x'],'C\'est le théorème de Pythagore avec une hypoténuse égale à 1.')}
+]};
+const QZ=[['angles','📏 Types d\'angles'],['cercle','⭕ Angles et cercle'],['trigo','📐 Trigonométrie'],['mix','🔥 Examen mélangé']];
+QZ.forEach(([k,n])=>{const d=document.createElement('div');d.className='card center';d.innerHTML=`<span class="ico">${n.split(' ')[0]}</span><b>${n.slice(n.indexOf(' ')+1)}</b>10 questions · 3 vies`;d.onclick=()=>quizStart(k);$('qStart').appendChild(d)});
+let Z;
+function quizStart(k){audio();const pool=k==='mix'?Object.values(GEN).flat():GEN[k];let gens=[];while(gens.length<10)gens=gens.concat(shuffle([...pool]));Z={k,list:gens.slice(0,10).map(f=>f()),i:0,score:0,ok:0,lives:3,combo:0};$('qStart').style.display=$('qEnd').style.display='none';$('qPlay').style.display='block';quizShow()}
+function quizShow(){const it=Z.list[Z.i];Z.done=false;quizHud();$('qBar').style.width=Z.i*10+'%';$('qText').textContent=it.t;const c=CV.cvQ.c;c.style.display=it.fig?'block':'none';if(it.fig){use('cvQ');it.fig()}$('qExp').innerHTML='';$('qOpts').innerHTML='';it.opts.forEach(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>quizAns(b,o);$('qOpts').appendChild(b)})}
+function quizHud(){$('qHud').innerHTML=`<b>Question ${Z.i+1}/10</b><span>${'❤️'.repeat(Z.lives)}${'🖤'.repeat(3-Z.lives)}</span><b>Score ${Z.score}</b>${Z.combo>1?`<span>🔥 série ${Z.combo}</span>`:''}`}
+function quizAns(b,o){if(Z.done)return;Z.done=true;const it=Z.list[Z.i],ok=o===it.good;[...$('qOpts').children].forEach(c=>{if(c.textContent===it.good)c.classList.add('good')});
+ if(ok){Z.ok++;Z.combo++;Z.score+=100+(Z.combo-1)*25;addXP(10);okSound();confetti(30)}else{b.classList.add('bad');Z.lives--;Z.combo=0;badSound()}
+ quizHud();const last=Z.i===9||Z.lives===0;$('qExp').innerHTML=`<div class="${ok?'rule':'info'}">${ok?'✅ Correct !':'❌ Pas tout à fait.'} ${it.exp}</div><div class="row"><button class="big" id="qNext">${last?'Voir le résultat':'Suivant ▶'}</button></div>`;$('qNext').onclick=()=>{if(last)quizEnd();else{Z.i++;quizShow()}}}
+function quizEnd(){$('qPlay').style.display='none';const e=$('qEnd');e.style.display='block';const stars=Z.ok>=9?3:Z.ok>=7?2:Z.ok>=5?1:0;
+ e.innerHTML=`<div class="pop">${'⭐'.repeat(stars)||'💪'}</div><h2>${Z.lives===0?'Game Over':stars===3?'Excellent !':stars?'Bien joué !':'Continue tes efforts !'}</h2><p class="val">${Z.ok}/10 bonnes réponses · ${Z.score} points</p><div class="row" style="justify-content:center"><button class="big" onclick="quizStart('${Z.k}')">Rejouer</button><button onclick="quizMenu()">Autre quiz</button></div>`;if(stars)confetti(130)}
+function quizMenu(){$('qEnd').style.display=$('qPlay').style.display='none';$('qStart').style.display='grid'}
+
+/* ---------- boucle ---------- */
+let last=performance.now();
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
+ if(cur==='lab'){labStep(dt);if(osc)osc.frequency.setTargetAtTime(440+220*Math.sin(la*D),AC.currentTime,.03)}
+ if(cur==='game'&&G&&!G.done){G.time-=dt;$('gTime').style.width=Math.max(0,G.time*4)+'%';if(G.time<=0)gAnswer(null)}
+ drawFx();requestAnimationFrame(loop)}
+addXP(0);$('n_home').classList.add('on');tDraw();cSet(0);lDraw();labDraw();gDraw();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
